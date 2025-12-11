@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>express-clicker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin-top: 50px;
+    }
+    button {
+      font-size: 20px;
+      padding: 10px 20px;
+      margin: 10px;
+      cursor: pointer;
+    }
+    input {
+      padding: 5px 10px;
+      font-size: 14px;
+      margin: 5px;
+    }
+    .section {
+      margin-top: 30px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Clicker Game (express-clicker)</h1>
+
+  <div class="section">
+    <h2 id="globalScore">Глобальный счёт: 0</h2>
+    <button onclick="clickGlobal()">Клик (глобально)</button>
+    <button onclick="resetGlobal()">Сбросить глобальный счёт</button>
+  </div>
+
+  <div class="section">
+    <h2>Пользовательский счёт</h2>
+    <input id="userIdInput" placeholder="user id" />
+    <h3 id="userScore">Счёт пользователя: -</h3>
+    <button onclick="clickUser()">Клик пользователя</button>
+    <button onclick="loadUserScore()">Обновить счёт пользователя</button>
+  </div>
+
+  <script>
+    async function loadGlobalScore() {
+      const res = await fetch('/api/score');
+      const data = await res.json();
+      document.getElementById('globalScore').innerText =
+        'Глобальный счёт: ' + data.score;
+    }
+
+    async function clickGlobal() {
+      await fetch('/api/click', {
+        method: 'POST'
+      });
+      loadGlobalScore();
+    }
+
+    async function resetGlobal() {
+      await fetch('/api/reset', {
+        method: 'POST'
+      });
+      loadGlobalScore();
+    }
+
+    function getUserId() {
+      return document.getElementById('userIdInput').value || 'anonymous';
+    }
+
+    async function loadUserScore() {
+        const userId = getUserId();
+        const res = await fetch('/api/score/' + encodeURIComponent(userId));
+        const data = await res.json();
+        
+        console.log("Обновляю DOM, score =", data.score);
+
+        const el = document.getElementById('userScore');
+        console.log("Найденный элемент:", el);
+
+        el.innerText = 'Счёт пользователя (' + userId + '): ' + data.score;
+    }
+
+
+    async function clickUser() {
+      const userId = getUserId();
+      await fetch('/api/click/' + encodeURIComponent(userId), {
+        method: 'POST'
+      });
+      loadUserScore();
+    }
+
+    // начальная загрузка
+    loadGlobalScore();
+  </script>
+</body>
+</html>
